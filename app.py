@@ -21,7 +21,10 @@ METADATA_FILE = os.path.join(UPLOAD_DIR, "metadata.json")
 ADMIN_USER = "admin"
 ADMIN_PASS = "Ga12ca34ra56$"
 NAIROBI_TZ = ZoneInfo("Africa/Nairobi")
-BIRTHDAY_DATE = datetime(2026, 12, 2, tzinfo=NAIROBI_TZ).date()
+
+# Active from Dec 2, 2026 through Sunday, Dec 6, 2026 at 11:59:59 PM EAT
+BIRTHDAY_START = datetime(2026, 12, 2, 0, 0, 0, tzinfo=NAIROBI_TZ)
+BIRTHDAY_END = datetime(2026, 12, 6, 23, 59, 59, tzinfo=NAIROBI_TZ)
 
 PAGES = ["Home", "Why Gachara", "About", "Our Vision", "Achievements", "Events", "Gallery", "Contact"]
 
@@ -92,7 +95,7 @@ def delete_image(image_id):
 st.markdown(
 """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
 
 #MainMenu {visibility: hidden;}
 header {visibility: hidden;}
@@ -225,7 +228,7 @@ background-color: #1f2226;
 border-color: #ecc953;
 }
 
-/* Horizontal Menu Strip (Always Horizontal on Mobile & Desktop) */
+/* Horizontal Menu Strip */
 .horizontal-menu-bar {
 max-width: 1240px;
 margin: 0 auto;
@@ -303,47 +306,102 @@ border-color: #111827 !important;
 background-color: #f9fafb !important;
 }
 
-/* Birthday Banner Animation */
+/* Prominent Birthday Spotlight & Animations */
 @keyframes bdayGlow {
-0%, 100% { box-shadow: 0 6px 24px rgba(236, 201, 83, 0.25); transform: translateY(0px); }
-50% { box-shadow: 0 10px 32px rgba(236, 201, 83, 0.55); transform: translateY(-3px); }
+0%, 100% {
+    box-shadow: 0 12px 35px rgba(236, 201, 83, 0.35), 0 0 0 2px rgba(236, 201, 83, 0.4);
+    transform: translateY(0px);
+}
+50% {
+    box-shadow: 0 18px 48px rgba(236, 201, 83, 0.72), 0 0 0 4px rgba(236, 201, 83, 0.85);
+    transform: translateY(-4px);
+}
 }
 
 @keyframes floatEmoji {
-0%, 100% { transform: translateY(0px) rotate(0deg); }
-50% { transform: translateY(-6px) rotate(8deg); }
+0%, 100% { transform: translateY(0px) scale(1) rotate(0deg); }
+50% { transform: translateY(-7px) scale(1.08) rotate(6deg); }
+}
+
+@keyframes shimmerSweep {
+0% { background-position: -200% center; }
+100% { background-position: 200% center; }
+}
+
+.bday-ribbon {
+background: linear-gradient(90deg, #111315 0%, #272211 50%, #111315 100%);
+border-bottom: 2px solid #ecc953;
+color: #ecc953;
+text-align: center;
+font-weight: 700;
+font-size: 0.9rem;
+padding: 0.55rem 1rem;
+letter-spacing: 0.4px;
+}
+
+.bday-spotlight-wrap {
+padding: 1.75rem 1.25rem 0 1.25rem;
 }
 
 .bday-card {
-max-width: 760px;
-margin: 1.5rem auto 0 auto;
-background: linear-gradient(135deg, #111315 0%, #1f2226 100%);
-border: 1.5px solid #ecc953;
-border-radius: 14px;
-padding: 1.2rem 1.5rem;
+max-width: 880px;
+margin: 0 auto;
+background: radial-gradient(circle at top center, #262317 0%, #111315 70%);
+border: 2.5px solid #ecc953;
+border-radius: 18px;
+padding: 2rem 2rem 1.75rem 2rem;
 text-align: center;
 color: #ffffff;
-animation: bdayGlow 3s ease-in-out infinite;
+position: relative;
+overflow: hidden;
+animation: bdayGlow 2.8s ease-in-out infinite;
+}
+
+.bday-badge {
+display: inline-block;
+background-color: #ecc953;
+color: #111315;
+font-size: 0.75rem;
+font-weight: 800;
+letter-spacing: 1.8px;
+text-transform: uppercase;
+padding: 0.32rem 0.95rem;
+border-radius: 999px;
+margin-bottom: 0.85rem;
 }
 
 .bday-icons {
-font-size: 1.6rem;
-display: inline-block;
-animation: floatEmoji 2.4s ease-in-out infinite;
+font-size: 2.3rem;
+display: block;
+margin: 0.2rem 0 0.4rem 0;
+animation: floatEmoji 2.2s ease-in-out infinite;
 }
 
 .bday-title {
-color: #ecc953;
-font-size: 1.35rem;
-font-weight: 800;
-margin: 0.3rem 0;
-letter-spacing: -0.3px;
+font-size: clamp(1.75rem, 4vw, 2.65rem);
+font-weight: 900;
+margin: 0.2rem 0 0.65rem 0;
+letter-spacing: -0.6px;
+background: linear-gradient(90deg, #ecc953 0%, #fff3b0 45%, #ecc953 90%);
+background-size: 200% auto;
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+animation: shimmerSweep 3.5s linear infinite;
 }
 
 .bday-msg {
-color: #e5e7eb;
-font-size: 0.95rem;
-margin: 0;
+color: #f3f4f6;
+font-size: 1.06rem;
+line-height: 1.65;
+max-width: 650px;
+margin: 0 auto 0.5rem auto;
+}
+
+.bday-signoff {
+color: #ecc953;
+font-size: 0.88rem;
+font-weight: 600;
+margin-top: 0.6rem;
 }
 
 /* Centered Hero Section */
@@ -351,7 +409,7 @@ margin: 0;
 max-width: 860px;
 margin: 0 auto;
 text-align: center;
-padding: 3rem 1.5rem 1.6rem 1.5rem;
+padding: 2.8rem 1.5rem 1.6rem 1.5rem;
 }
 
 .hero-eyebrow {
@@ -505,8 +563,11 @@ font-size: 0.78rem;
 .horizontal-menu-bar {
 padding: 0.35rem 0.9rem 0.55rem 0.9rem;
 }
+.bday-card {
+padding: 1.4rem 1.1rem;
+}
 .centered-hero {
-padding: 2.2rem 1.1rem 1.4rem 1.1rem;
+padding: 2rem 1.1rem 1.4rem 1.1rem;
 }
 .showcase-body {
 padding: 1.15rem;
@@ -567,21 +628,33 @@ st.markdown(header_html, unsafe_allow_html=True)
 # ------------------------------------------
 if active == "Home":
     now_eat = datetime.now(NAIROBI_TZ)
-    if now_eat.date() == BIRTHDAY_DATE:
+    if BIRTHDAY_START <= now_eat <= BIRTHDAY_END:
         if "bday_balloons_shown" not in st.session_state:
             st.balloons()
             st.session_state.bday_balloons_shown = True
 
         st.markdown(
 """
+<div class="bday-ribbon">✨ SPECIAL CELEBRATION WEEK: Happy Birthday to Mary Wanjiku! ✨</div>
+<div class="bday-spotlight-wrap">
 <div class="bday-card">
-<div class="bday-icons">🎂 🎉 🎈</div>
+<div class="bday-badge">✨ Special Birthday Tribute ✨</div>
+<div class="bday-icons">🎂 🎉 🎈 ✨</div>
 <div class="bday-title">Happy Birthday, Mary Wanjiku!</div>
-<p class="bday-msg">Wishing you joy, good health, and continued blessings today and always — from David Gachara Ndirangu &amp; the Ol Moran Team.</p>
+<p class="bday-msg">Wishing you abundant joy, good health, favor, and continued blessings in this new chapter of life.</p>
+<div class="bday-signoff">— Warm wishes from David Gachara Ndirangu &amp; the Ol Moran Ward Team</div>
+</div>
 </div>
 """,
 unsafe_allow_html=True,
 )
+
+        _, cheer_col, _ = st.columns([2.5, 1.5, 2.5])
+        with cheer_col:
+            st.markdown('<div class="cta-gold" style="margin-top: 0.75rem;">', unsafe_allow_html=True)
+            if st.button("🎈 Send Birthday Cheer", key="bday_cheer_btn", use_container_width=True):
+                st.balloons()
+            st.markdown("</div>", unsafe_allow_html=True)
 
     st.markdown(
 """
