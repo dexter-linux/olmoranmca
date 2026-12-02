@@ -4,6 +4,7 @@ import json
 import uuid
 import urllib.parse
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from PIL import Image
 
 # --- Page Configuration ---
@@ -19,6 +20,8 @@ UPLOAD_DIR = "gallery_uploads"
 METADATA_FILE = os.path.join(UPLOAD_DIR, "metadata.json")
 ADMIN_USER = "admin"
 ADMIN_PASS = "Ga12ca34ra56$"
+NAIROBI_TZ = ZoneInfo("Africa/Nairobi")
+BIRTHDAY_DATE = datetime(2026, 12, 2, tzinfo=NAIROBI_TZ).date()
 
 PAGES = ["Home", "Why Gachara", "About", "Our Vision", "Achievements", "Events", "Gallery", "Contact"]
 
@@ -71,7 +74,7 @@ def save_uploaded_image(uploaded_file, caption, category="Campaign & Community")
         "filename": unique_filename,
         "caption": caption.strip() if caption.strip() else uploaded_file.name,
         "category": category,
-        "uploaded_at": datetime.now().strftime("%Y-%m-%d %H:%M")
+        "uploaded_at": datetime.now(NAIROBI_TZ).strftime("%Y-%m-%d %H:%M")
     })
     save_gallery(gallery_data)
 
@@ -300,12 +303,55 @@ border-color: #111827 !important;
 background-color: #f9fafb !important;
 }
 
+/* Birthday Banner Animation */
+@keyframes bdayGlow {
+0%, 100% { box-shadow: 0 6px 24px rgba(236, 201, 83, 0.25); transform: translateY(0px); }
+50% { box-shadow: 0 10px 32px rgba(236, 201, 83, 0.55); transform: translateY(-3px); }
+}
+
+@keyframes floatEmoji {
+0%, 100% { transform: translateY(0px) rotate(0deg); }
+50% { transform: translateY(-6px) rotate(8deg); }
+}
+
+.bday-card {
+max-width: 760px;
+margin: 1.5rem auto 0 auto;
+background: linear-gradient(135deg, #111315 0%, #1f2226 100%);
+border: 1.5px solid #ecc953;
+border-radius: 14px;
+padding: 1.2rem 1.5rem;
+text-align: center;
+color: #ffffff;
+animation: bdayGlow 3s ease-in-out infinite;
+}
+
+.bday-icons {
+font-size: 1.6rem;
+display: inline-block;
+animation: floatEmoji 2.4s ease-in-out infinite;
+}
+
+.bday-title {
+color: #ecc953;
+font-size: 1.35rem;
+font-weight: 800;
+margin: 0.3rem 0;
+letter-spacing: -0.3px;
+}
+
+.bday-msg {
+color: #e5e7eb;
+font-size: 0.95rem;
+margin: 0;
+}
+
 /* Centered Hero Section */
 .centered-hero {
 max-width: 860px;
 margin: 0 auto;
 text-align: center;
-padding: 4rem 1.5rem 1.6rem 1.5rem;
+padding: 3rem 1.5rem 1.6rem 1.5rem;
 }
 
 .hero-eyebrow {
@@ -460,7 +506,7 @@ font-size: 0.78rem;
 padding: 0.35rem 0.9rem 0.55rem 0.9rem;
 }
 .centered-hero {
-padding: 2.5rem 1.1rem 1.4rem 1.1rem;
+padding: 2.2rem 1.1rem 1.4rem 1.1rem;
 }
 .showcase-body {
 padding: 1.15rem;
@@ -520,6 +566,23 @@ st.markdown(header_html, unsafe_allow_html=True)
 # HOME PAGE
 # ------------------------------------------
 if active == "Home":
+    now_eat = datetime.now(NAIROBI_TZ)
+    if now_eat.date() == BIRTHDAY_DATE:
+        if "bday_balloons_shown" not in st.session_state:
+            st.balloons()
+            st.session_state.bday_balloons_shown = True
+
+        st.markdown(
+"""
+<div class="bday-card">
+<div class="bday-icons">🎂 🎉 🎈</div>
+<div class="bday-title">Happy Birthday, Mary Wanjiku!</div>
+<p class="bday-msg">Wishing you joy, good health, and continued blessings today and always — from David Gachara Ndirangu &amp; the Ol Moran Team.</p>
+</div>
+""",
+unsafe_allow_html=True,
+)
+
     st.markdown(
 """
 <div class="centered-hero">
